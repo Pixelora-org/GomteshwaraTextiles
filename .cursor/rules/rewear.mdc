@@ -1,0 +1,51 @@
+---
+description: ReWear conventions for an India-only prepaid used-clothes marketplace
+alwaysApply: true
+---
+
+# ReWear
+
+India-only used-clothes marketplace. A Pixelora product. Not Phir Se. Working name lives only in `lib/config.ts` as `PRODUCT.name`. Import it. Never hardcode the brand in pages.
+
+## Stack
+
+Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, Neon Lakebase Postgres, Clerk, Vercel. Free tiers only unless the user confirms a paid plan.
+
+## UI
+
+- Server Components by default. Client components only for forms, chat, and photo upload.
+- Mobile-first. Single column on small screens. Check layout at 375px.
+- Buttons need clear names. Inputs need labels. Focus must be visible. Tap targets stay thumb-friendly.
+
+## Money and market
+
+- India only. Store money as integer paise. No USD fields. Show rupees with `formatInr` and `en-IN`.
+- One launch city from `PRODUCT.launchCities`. Do not promise nationwide courier.
+- Prepaid only. `allowCod` is false. No Cash on Delivery in UI or API.
+- Never land buyer funds in the app's own bank account. Do not invent payment fees or fake split-settlement.
+- English copy now. Put user-facing strings in `lib/copy.ts` so `hi-IN` can be added later. Do not add a full i18n system yet.
+
+## Layout
+
+- `app/` routes, `components/ui` shadcn, `components/` product UI
+- `lib/` for config, db, money, shipping, and auth helpers
+- `db/migrations` for SQL
+
+## Data and safety
+
+- Query Postgres only from the server with `lib/db/pool.ts`. Never send `DATABASE_URL` to the browser.
+- RLS stays on every table. The server checks Clerk before it writes.
+- Zod on all inputs. Prefer small typed modules.
+- No logging secrets. Keep secrets in `.env.local` and `.env.example`.
+- Do not add features from a later phase unless the user asks.
+
+```ts
+// ❌ BAD
+<h1>ReWear</h1>
+price: 499.5 // rupees as float
+
+// ✅ GOOD
+import { PRODUCT, formatInr } from "@/lib/config";
+<h1>{PRODUCT.name}</h1>
+price_paise: 49900
+```
